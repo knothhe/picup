@@ -4,7 +4,7 @@
 
 ## 环境与构建
 
-需要 Go 1.27.1+；macOS 需要 13+，目前已验证 macOS arm64。界面使用 [MyGo](https://github.com/egoist/mygo) 和 [Onevra](https://github.com/oneo-me/onevra)，不依赖 WebView。R2 授权使用 r2connect 的原生 Keychain 存储，macOS 构建需要 Xcode Command Line Tools（可用 `xcode-select --install` 安装）和 CGO。构建脚本及 CI 显式设置 `CGO_ENABLED=1`，拒绝 `CGO_ENABLED=0`；发布验证还会检查包内 GUI 与 CLI 的 Go 构建元数据，防止交付无法使用 Keychain 的程序。`make check` 中的脚本测试还需要 Python 3.9+。
+需要 Go 1.27.4+；macOS 需要 13+，目前已验证 macOS arm64。界面使用 [MyGo](https://github.com/egoist/mygo) 和 [Onevra](https://github.com/oneo-me/onevra)，不依赖 WebView。R2 授权使用 r2connect 的原生 Keychain 存储，macOS 构建需要 Xcode Command Line Tools（可用 `xcode-select --install` 安装）和 CGO。构建脚本及 CI 显式设置 `CGO_ENABLED=1`，拒绝 `CGO_ENABLED=0`；发布验证还会检查包内 GUI 与 CLI 的 Go 构建元数据，防止交付无法使用 Keychain 的程序。`make check` 中的脚本测试还需要 Python 3.9+。
 
 ```sh
 make build            # 构建 Dev CLI 和桌面应用

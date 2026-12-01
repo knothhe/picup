@@ -4,21 +4,21 @@
 
 ## 更新包与信任
 
-Picup 使用锁定的 MyGo `v0.7.3` 更新引擎（构建时打补丁，见下文），更新源为公开仓库 `knothhe/picup` 的 GitHub Releases。`mygo.json` 固定公开验证密钥，私钥由发行者保存，打包脚本仅将它注入 MyGo 签名子进程的环境。私钥不进入源码、普通 CI、日志或应用包。
+Picup 使用锁定的 MyGo `v0.10.0` 更新引擎（构建时打补丁，见下文），更新源为公开仓库 `knothhe/picup` 的 GitHub Releases。`mygo.json` 固定公开验证密钥，私钥由发行者保存，打包脚本仅将它注入 MyGo 签名子进程的环境。私钥不进入源码、普通 CI、日志或应用包。
 
 本机发行私钥保存在 `~/Library/Application Support/picup-release/mygo-update.key`，权限为 `0600`；公钥在同目录的 `mygo-update.pub`，其公开值已写入 `mygo.json`。独立本地构建 `make package-release` 在未设置 `MYGO_UPDATER_PRIVATE_KEY` 时自动读取该文件，拒绝符号链接、其他用户所有或权限不为 `0600` 的文件。显式设置的环境变量优先；显式空值会报错，不回退本机文件。Actions 发布模式下 `make release` 只执行本地 Git 阶段，不读取发行私钥或打包上传。
 
 CI 使用仓库 secret `MYGO_UPDATER_PRIVATE_KEY`。无签名试包不会读取本机私钥，普通构建和验证子进程也不会继承此签名变量。私钥不展开为命令参数、不打印到日志，共享 manifest 不记录本机私钥路径。备份并延续同一密钥，不在普通构建时重新生成。
 
-macOS 只发布一种格式：DMG 既是手动安装包，也是更新包。每个架构有独立的 `update-darwin-<arch>.json`，指向同版本的 `picup-<version>-<arch>.dmg`；应用验证 DMG 大小及其 SHA-256 摘要的 Ed25519 签名后，只读挂载 DMG 取出 `Picup.app` 安装。`updates.deltas` 为 `0`，不使用差分包。[MyGo 更新文档](https://github.com/egoist/mygo/blob/v0.7.3/docs/updates.md)
+macOS 只发布一种格式：DMG 既是手动安装包，也是更新包。每个架构有独立的 `update-darwin-<arch>.json`，指向同版本的 `picup-<version>-<arch>.dmg`；应用验证 DMG 大小及其 SHA-256 摘要的 Ed25519 签名后，只读挂载 DMG 取出 `Picup.app` 安装。`updates.deltas` 为 `0`，不使用差分包。[MyGo 更新文档](https://github.com/egoist/mygo/blob/v0.10.0/docs/updates.md)
 
 ### MyGo 补丁
 
-上游 MyGo v0.7.3 只支持 tar.gz 更新。[scripts/mygo_patch.py](../scripts/mygo_patch.py) 在构建时把模块缓存中的 MyGo 复制到临时目录并打补丁，通过临时 `go.work` 替换依赖，不修改模块缓存或 `go.mod`：
+上游 MyGo v0.10.0 只支持 tar.gz 更新。[scripts/mygo_patch.py](../scripts/mygo_patch.py) 在构建时把模块缓存中的 MyGo 复制到临时目录并打补丁，通过临时 `go.work` 替换依赖，不修改模块缓存或 `go.mod`：
 
 - `mygo build` 在签名、公证、staple 之后对最终 DMG 字节签名，写出指向 DMG 的 Feed，不再生成 tar.gz；
 - 应用内更新下载 `update.dmg`，交给 Picup 的 UpdateSource `Extract` 解出应用；
-- 替换安装辅助脚本为 [patches/mygo-v0.7.3/install-after-exit.sh](../patches/mygo-v0.7.3/install-after-exit.sh)（失败时保留旧应用与恢复说明）。
+- 替换安装辅助脚本为 [patches/mygo-v0.10.0/install-after-exit.sh](../patches/mygo-v0.10.0/install-after-exit.sh)（失败时保留旧应用与恢复说明）。
 
 补丁固定 `updater.go` 与 `cmd/mygo/updates.go` 的 SHA-256，MyGo 版本或源码变化时构建直接失败，需重新审阅补丁。`make package`、`make package-ci`、`make package-release` 的 `mygo build` 均经补丁运行；`scripts/go-patched.py <go 参数>` 可用同一环境运行任意 go 命令。
 

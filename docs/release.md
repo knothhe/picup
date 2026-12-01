@@ -6,7 +6,7 @@
 
 ## 发布前准备
 
-- 本地需要 Make、Python 3.9+、Git、Go 1.27.1+；首次发布的 GitHub 只读预检还需要已登录的 `gh`。
+- 本地需要 Make、Python 3.9+、Git、Go 1.27.4+；首次发布的 GitHub 只读预检还需要已登录的 `gh`。
 - 在 `main` 分支运行，工作区须干净，包括未跟踪文件；版本文件、脚本、配置及新的 release workflow 须已纳入 Git。
 - 默认推送到 `origin` 的唯一 push URL。远程 `main` 须已存在，且不能领先于本地或与本地分叉；必要时先获取远程更新并整合。
 - 仓库需允许 Actions，签名构建使用与 `mygo.json` 公钥匹配的 Secret `MYGO_UPDATER_PRIVATE_KEY`。正式 CI 默认还需固定代码签名身份的 `MACOS_SIGNING_CERTIFICATE`、`MACOS_SIGNING_CERTIFICATE_PASSWORD` 和已提交的 `config/macos-signing.json`；用 `make release-signing` 预览及配置，见[分发签名说明](macos-distribution.md)。普通 PR 检查不需要这些私有材料。

@@ -1,10 +1,10 @@
-"""Build against an isolated, patched copy of MyGo v0.7.3 for DMG updates.
+"""Build against an isolated, patched copy of MyGo v0.10.0 for DMG updates.
 
-Upstream MyGo v0.7.3 publishes and installs tar.gz updates. Picup ships one
+Upstream MyGo v0.10.0 publishes and installs tar.gz updates. Picup ships one
 macOS format, the DMG, so the private copy (a) signs the final DMG bytes in
 place and points update-<target>.json at it, (b) downloads update.dmg and asks
 the application's UpdateSource to Extract it, and (c) uses the reviewed
-install-after-exit helper in patches/mygo-v0.7.3. The module cache is never
+install-after-exit helper in patches/mygo-v0.10.0. The module cache is never
 modified, and drift from the pinned source hashes fails closed.
 """
 from __future__ import annotations
@@ -21,10 +21,10 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'github.com/egoist/mygo'
-VERSION = 'v0.7.3'
-UPDATER_SHA256 = '590c0e03913ec94c1e29c478ae62d348f5805da7d54f7c8dfb6a89b02b778219'
-HELPER_PATH = ROOT / 'patches/mygo-v0.7.3/install-after-exit.sh'
-UPDATES_SHA256 = '49d47cc07e0e593abbdf9ec8bdd57bbefb6c08d14306ef79c62d030e13c96ddf'
+VERSION = 'v0.10.0'
+UPDATER_SHA256 = '73f6c7d21364915f480331267a8d961da49151785ce700d8ca55357ccd9dd744'
+HELPER_PATH = ROOT / 'patches/mygo-v0.10.0/install-after-exit.sh'
+UPDATES_SHA256 = '3d4c29c6a9aa02ce73a55e02023ff57a99640e5a2f51370c1632e150fb823934'
 ORIGINAL_DOWNLOAD = 'archive := filepath.Join(work, "update.tar.gz")'
 ORIGINAL_EXTRACT = '''err = update.ExtractArchive(f, unpacked)
 	f.Close()'''
@@ -73,14 +73,13 @@ def patch_dmg(updater, updates):
     return updater, updates
 
 ORIGINAL_HELPER = '''pid=$1 target=$2 new=$3 work=$4
-shift 4
 trap '' HUP
 while kill -0 "$pid" 2>/dev/null; do sleep 0.05; done
 if mv "$target" "$work/old"; then
-\tmv "$new" "$target" || mv "$work/old" "$target"
+	mv "$new" "$target" || mv "$work/old" "$target"
 fi
 relaunch=
-if [ -e "$work/relaunch" ]; then relaunch=1; fi
+if [ -e "$work/relaunch" ]; then relaunch=1; . "$work/relaunch"; fi
 rm -rf "$work"
 if [ -n "$relaunch" ]; then exec /usr/bin/open "$@"; fi
 '''
@@ -194,12 +193,12 @@ def patched_environment(env=None):
     environment['GOFLAGS'] = ' '.join(_quote_flag(flag) for flag in flags)
     module = _read_json(['list', '-m', '-json', MODULE], environment, 'MyGo module metadata')
     if not isinstance(module, dict) or module.get('Path') != MODULE or module.get('Version') != VERSION or module.get('Replace') is not None:
-        raise PatchError('The updater patch requires the original, unreplaced MyGo v0.7.3 module.')
+        raise PatchError('The updater patch requires the original, unreplaced MyGo v0.10.0 module.')
     directory = module.get('Dir')
     if not directory:
         downloaded = _read_json(['mod', 'download', '-json', MODULE + '@' + VERSION], environment, 'downloaded MyGo module metadata')
         if not isinstance(downloaded, dict) or downloaded.get('Path') != MODULE or downloaded.get('Version') != VERSION or downloaded.get('Replace') is not None:
-            raise PatchError('Downloaded MyGo metadata differs from the selected v0.7.3 module.')
+            raise PatchError('Downloaded MyGo metadata differs from the selected v0.10.0 module.')
         directory = downloaded.get('Dir')
     if not isinstance(directory, str) or not Path(directory).is_absolute():
         raise PatchError('MyGo module has no absolute source directory.')
@@ -211,9 +210,9 @@ def patched_environment(env=None):
     except OSError as error:
         raise PatchError('Cannot read MyGo source or the reviewed updater helper patch.') from error
     if hashlib.sha256(source).hexdigest() != UPDATER_SHA256:
-        raise PatchError('MyGo updater source differs from its pinned v0.7.3 hash; review the patch before building.')
+        raise PatchError('MyGo updater source differs from its pinned v0.10.0 hash; review the patch before building.')
     if hashlib.sha256(updates).hexdigest() != UPDATES_SHA256:
-        raise PatchError('MyGo update packaging source differs from its pinned v0.7.3 hash.')
+        raise PatchError('MyGo update packaging source differs from its pinned v0.10.0 hash.')
     old_block = b'const installAfterExit = `' + ORIGINAL_HELPER.encode() + b'`'
     if source.count(old_block) != 1:
         raise PatchError('The pinned MyGo helper block is not uniquely identifiable.')

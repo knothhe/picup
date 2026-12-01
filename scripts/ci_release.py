@@ -56,7 +56,7 @@ def identity(tag):
 
 
 def expected_names(version):
-    # MyGo v0.7.3 names the DMG <slug>-<version>-<goarch>.dmg; it is both the
+    # MyGo v0.10.0 names the DMG <slug>-<version>-<goarch>.dmg; it is both the
     # installer and the signed update payload.
     return (f'picup-{version}-arm64.dmg', 'update-darwin-arm64.json')
 

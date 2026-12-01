@@ -174,7 +174,7 @@ APPLICATION_FILES = ('Contents/Info.plist', 'Contents/MacOS/{name}', 'Contents/R
 
 
 def disk_image_name(version, goarch, formal=True):
-    """MyGo v0.7.3 names images <slug>-<version>-<goarch>.dmg."""
+    """MyGo v0.10.0 names images <slug>-<version>-<goarch>.dmg."""
     return f"{'picup' if formal else 'picup-dev'}-{version}-{goarch}.dmg"
 
 

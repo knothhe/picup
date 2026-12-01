@@ -1,12 +1,11 @@
-# Adapted from github.com/egoist/mygo v0.7.3 updater.go, MIT licensed.
+# Adapted from github.com/egoist/mygo v0.10.0 updater.go, MIT licensed.
 # Copyright (c) 2026 MyGo contributors. See LICENSE in this directory.
-# Keep MyGo's pid/target/new/work/open-arguments protocol.
-if [ "$#" -lt 4 ]; then
+# Keep MyGo's pid/target/new/work and deferred relaunch-arguments protocol.
+if [ "$#" -ne 4 ]; then
     printf '%s\n' 'Missing update installation arguments.' >&2
     exit 2
 fi
 pid=$1 target=$2 new=$3 work=$4
-shift 4
 
 present() {
     [ -e "$1" ] || [ -L "$1" ]
@@ -106,7 +105,10 @@ if present "$target" || ! mv -n "$new" "$target" || present "$new" || ! present 
 fi
 
 relaunch=
-if [ -e "$work/relaunch" ]; then relaunch=1; fi
+if [ -e "$work/relaunch" ]; then
+    . "$work/relaunch"
+    relaunch=1
+fi
 if ! rm -rf "$work"; then
     preserve_failure 'The application is in place, but staging cleanup failed.'
 fi

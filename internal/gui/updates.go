@@ -62,7 +62,7 @@ func defaultUpdateRuntime() *updateRuntime {
 			}
 			return &updateCandidate{u.Version, u.Notes, u.Install}, nil
 		},
-		dispatch: mygo.RunOnMain, now: time.Now, relaunch: mygo.App.Relaunch, quit: mygo.App.Quit, confirm: mygo.Dialog.Message,
+		dispatch: mygo.RunOnMain, now: time.Now, relaunch: func() { mygo.App.Relaunch() }, quit: mygo.App.Quit, confirm: mygo.Dialog.Message,
 	}
 }
 func (a *application) initUpdates() {

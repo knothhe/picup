@@ -1,6 +1,6 @@
 # 构建与本地安装
 
-在仓库根目录运行以下命令。需要 Go 1.27.1 或更新版本及 Make；macOS 桌面应用需要 macOS 13 或更新版本。项目通过 `go.mod` 中的 Go tool 声明使用 MyGo，无需另行安装 MyGo CLI。
+在仓库根目录运行以下命令。需要 Go 1.27.4 或更新版本及 Make；macOS 桌面应用需要 macOS 13 或更新版本。项目通过 `go.mod` 中的 Go tool 声明使用 MyGo，无需另行安装 MyGo CLI。
 
 ## 从 Release 安装
 
